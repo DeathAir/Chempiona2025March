@@ -1,5 +1,7 @@
 import io
-from turtle import pd
+import random
+from datetime import datetime
+
 import uvicorn
 from fastapi import FastAPI, HTTPException, Depends, Query, UploadFile, File
 from pandas import read_excel, notna
@@ -10,7 +12,7 @@ from starlette.middleware.cors import CORSMiddleware
 from app.auth_simple import create_token
 from auth_simple import hash_password, verify_password
 from database import get_db, Base, engine
-from models import User, VendingMachine, Product
+from models import User, VendingMachine, Product, Seles
 from schemas import UserCreate, UserLogin, MachineCreate, MachineUpdate, StatusMachine
 
 
@@ -158,7 +160,7 @@ def login_user(user: UserLogin, db: Session = Depends(get_db)):
     }
 
 
-@app.post("/machines/upload")
+@app.post("/machines/upload", tags=["Загрузка файлов"])
 def upload_machines_file(
         file: UploadFile = File(...),
         db: Session = Depends(get_db)  # убедитесь что get_db возвращает Session, а не AsyncSession
@@ -240,6 +242,48 @@ def upload_machines_file(
         "errors": errors,
         "filename": file.filename
     }
+
+@app.get("/monitor/state/{machine_id}", tags=["Мониторинг"])
+def monitor_state(machine_id: int):
+    random.seed(machine_id + datetime.now().day)
+
+    return {
+        "connection": random.choice(["online", "offline", "unstable"]),
+        "cash_amount": random.randint(1000, 50000),
+        "loading": {
+            "coffee": random.randint(10, 100),
+            "sugar": random.randint(20, 100),
+            "cups": random.randint(50, 200)
+        }
+    }
+
+@app.get("/dashboard/status-distribution", tags=["Десктоп"])
+def dashboard_status(db: Session = Depends(get_db)):
+    total = db.query(VendingMachine).count()
+    works = db.query(VendingMachine).filter(
+        VendingMachine.status == "Работает"
+    ).count()
+    broken = db.query(VendingMachine).filter(
+        VendingMachine.status == "Вышел из строя"
+    ).count()
+    in_service = db.query(VendingMachine).filter(
+        VendingMachine.status == "В ремонте/на обслуживании"
+    ).count()
+
+    return StatusMachine(
+        works=works,
+        broken=broken,
+        in_service=in_service,
+        total=total
+    )
+
+@app.get("/dashboard/sales-last-10-days", tags=["Десктоп"])
+def dashboard_last_10_days(db: Session = Depends(get_db)):
+    query = db.query(Seles).filter()
+    if query.count():
+        days = query.SelesShemas(sale_data).limit(10).all()
+        return days
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="localhost", port=8000)

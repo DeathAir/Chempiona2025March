@@ -74,3 +74,12 @@ class MachineResponse(MachineCreate):
         from_attributes = True
 
 
+
+class SelesShemas(BaseModel):
+    id: int
+    machine_id: int
+    product_id: int
+    quantity: int
+    amount: float
+    sale_data: str
+    payment_type: str

@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, declarative_base
 
-db_name = 'VendingMachines'
+db_name = 'vendingmachines'
 db_user = 'postgres'
 db_password = 'postgres'
 db_host = 'localhost'
