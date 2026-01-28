@@ -1,8 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 from datetime import date, datetime
-from typing import Optional
-
-
+from typing import Optional, Dict, Any, List
 
 
 # 📝 АВТОРИЗАЦИЯ
@@ -83,3 +81,17 @@ class SelesShemas(BaseModel):
     amount: float
     sale_data: str
     payment_type: str
+
+class SummaryResponse(BaseModel):
+    total_sales: float
+    collection_required: int
+    maintenance_today: int
+
+
+
+class TaskCompletion(BaseModel):
+
+    engineer_id: int
+    checklist_data: Dict[str, Any]
+    photos: Optional[List[str]] = None
+    notes: Optional[str] = None

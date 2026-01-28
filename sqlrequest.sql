@@ -69,3 +69,21 @@ CREATE TABLE maintenance (
     problems TEXT,
     performer_id INTEGER NOT NULL REFERENCES users(user_id)
 );
+
+
+CREATE TABLE tasks (
+    id SERIAL PRIMARY KEY,
+    machine_id INTEGER REFERENCES vending_machines(id),
+    engineer_id INTEGER,  -- или REFERENCES users(id)
+    task_type VARCHAR(50) NOT NULL,  -- "Плановое ТО", "Аварийное"
+    description TEXT,
+    status VARCHAR(50) DEFAULT 'Новая',  -- Новая, В работе, Закрыта, Отменена
+    priority VARCHAR(20) DEFAULT 'Средний',  -- Высокий, Средний, Низкий
+    due_date DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    started_at TIMESTAMP,
+    completed_at TIMESTAMP,
+    checklist_data JSONB,  -- Для хранения чек-листа
+    photos TEXT[],  -- Ссылки на фото
+    notes TEXT
+);
